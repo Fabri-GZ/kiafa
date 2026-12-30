@@ -21,6 +21,7 @@ const { barrio } = Astro.props as { barrio?: string };
 
     <a
       href={whatsappHref(barrio)}
+      data-cta="contacto"
       target="_blank"
       rel="noopener noreferrer"
       class="group relative inline-flex flex-col items-center justify-center gap-4 bg-linear-to-br from-green-400 via-green-500 to-emerald-600 text-white rounded-3xl px-10 py-10 shadow-2xl shadow-green-500/40 hover:shadow-green-500/60 hover:scale-[1.03] transition-all duration-300 view-animate-single animate-fill-both animate-zoom-in animate-duration-500 animate-range-[entry_0%_contain_10%]"
@@ -52,6 +53,7 @@ const { barrio } = Astro.props as { barrio?: string };
     <div class="mt-6 flex justify-center gap-6">
       <a
         href="mailto:kiafadestapaciones@hotmail.com"
+        data-cta="contacto"
         class="w-12 h-12 flex items-center justify-center rounded-xl bg-slate-200 hover:bg-blue-500 hover:text-white text-slate-700 transition-all duration-200"
         aria-label="Email"
       >

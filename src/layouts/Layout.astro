@@ -15,6 +15,9 @@ interface Props {
 
 const BRAND = "Kiafa Destapaciones";
 
+// GA4 measurement ID (public by design: it ships in every page).
+const GA4_ID = "G-4VCQ0FYJB7";
+
 const {
   title = "Destapaciones en CABA y GBA | Kiafa Destapaciones",
   description = "Destapaciones de cloacas, cañerías, baños y pluviales en CABA y GBA. Empresa con más de 17 años de experiencia. Presupuesto sin cargo antes de empezar.",
@@ -58,6 +61,45 @@ const jsonLd = jsonLdGraph([plumberNode(), ...schemaNodes]);
     <link rel="manifest" href="/site.webmanifest">
     <link rel="canonical" href={canonical} />
     <script type="application/ld+json" set:html={jsonLd} />
+
+    <!--
+      GA4. gtag.js only loads on the real domain, so local runs and Vercel
+      previews never send data; dataLayer still records the events there, which
+      is how they are checked. Every tap on a WhatsApp, phone or mail link sends
+      contacto_whatsapp / contacto_telefono / contacto_mail with the barrio
+      (from the URL) and the button's place on the page (data-cta).
+    -->
+    <script is:inline define:vars={{ GA4_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      var esProduccion = /(^|\.)kiafadestapaciones\.com\.ar$/.test(location.hostname);
+      if (esProduccion) {
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA4_ID;
+        document.head.appendChild(s);
+        gtag("js", new Date());
+        gtag("config", GA4_ID);
+      }
+      var slug = location.pathname.replace(/^\/+|\/+$/g, "");
+      var barrio = slug === "" ? "home" : slug.replace(/^destapaciones-/, "");
+      document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        var evento = href.indexOf("https://wa.me/") === 0 ? "contacto_whatsapp"
+          : href.indexOf("tel:") === 0 ? "contacto_telefono"
+          : href.indexOf("mailto:") === 0 ? "contacto_mail"
+          : null;
+        if (!evento) return;
+        gtag("event", evento, {
+          barrio: barrio,
+          ubicacion: a.getAttribute("data-cta") || "otro",
+          transport_type: "beacon",
+        });
+      });
+    </script>
   </head>
 
   <body>
